@@ -3,16 +3,43 @@
 
 For over a century, the Hudson's Bay Company recorded how many lynx and hare pelts trappers sold each year. The numbers rise and fall in a regular cycle of roughly 10 years. This project uses Python to show that the **Lotka–Volterra differential equations** reproduce that cycle closely.
 
+### Research question
+> **Can a simple mathematical model, the Lotka–Volterra predator–prey equations, explain the ~10-year boom-and-bust cycle of lynx and hare populations, and what does the model tell us about the cause of the cycle?**
+
+Sub-questions:
+1. How long is the cycle, and does the predator lag behind the prey?
+2. Can the model be fitted to the data, and how well does it fit?
+3. Does the fitted model *predict* the cycle length and average population levels we observe?
+
 ### Dataset
 `data/hudson_bay_lynx_hare.csv`: annual pelt counts (thousands) for 1900–1920.
 Source: Odum (1953), *Fundamentals of Ecology*, distributed with the [Stan example models](https://github.com/stan-dev/example-models/tree/master/knitr/lotka-volterra).
 
 > Assumption: pelt counts stand in for population size (trapping effort is roughly proportional to abundance).
 
+### Repository structure
+```
+├── README.md                     project description (this file)
+├── analysis.py                   all analyses + figure generation
+├── requirements.txt              Python dependencies
+├── results.txt                   printed output of analysis.py
+├── data/
+│   └── hudson_bay_lynx_hare.csv  dataset (with source in header)
+└── figures/                      generated figures, PDF + PNG
+    ├── 01_time_series            populations over time
+    ├── 02_phase_plane            lynx vs hare (data)
+    ├── 03_periodogram            Fourier analysis of cycle length
+    ├── 04_model_fit              Lotka–Volterra fit vs data
+    └── 05_phase_portrait         direction field + fitted orbit
+```
+
+### Website
+*Coming soon (GitHub Pages).*
+
 ### How to run
 ```bash
 pip install -r requirements.txt
-python analysis.py          # prints results (see results.txt) and writes figures/
+python analysis.py          # prints results (see results.txt), writes PDF + PNG figures to figures/
 ```
 
 ### The model
@@ -50,6 +77,9 @@ Summary of the findings:
 * **The model's equilibrium matches the long-run averages** of the data almost exactly.
 * **The eigenvalues are purely imaginary**, so the model predicts closed orbits rather than a steady state. The period predicted from the fitted parameters (10.3 yr) agrees with the period measured directly by the FFT (≈10 yr).
 * **Conserved quantity.** V(H,L) = cH − d ln H + bL − a ln L stays constant along each solution (numerically to within 4 × 10⁻⁸), which is why the orbits close.
+
+### Answer to the research question
+**Yes, largely.** The Lotka–Volterra model fits both species with R² ≈ 0.93–0.94. Using only the four fitted rates, it predicts a cycle of 10.3 years, compared with the ≈10 years measured independently by the Fourier analysis. Its equilibrium point matches the 21-year averages to within 2%. In the model, the cycle comes entirely from the predator–prey interaction: hares feed lynx, lynx eat hares, and the 2-year lag between their peaks keeps the oscillation going. The model is still a simplification (see Limitations).
 
 ### Figures
 | | |
