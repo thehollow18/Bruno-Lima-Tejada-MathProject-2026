@@ -12,7 +12,7 @@ Steps
   4. Analyse the fitted model: equilibrium, Jacobian eigenvalues,
      predicted period, and the conserved quantity V(H, L).
 
-Run:  python analysis.py      (figures are written to ./figures)
+Run:  python analysis.py      (PDF + PNG figures are written to ./figures)
 """
 
 from pathlib import Path
@@ -40,6 +40,12 @@ plt.rcParams.update({
     "xtick.color": MUTED, "ytick.color": MUTED, "legend.frameon": False,
     "lines.linewidth": 2,
 })
+
+
+def save(fig, name):
+    """Export each figure as PDF (vector, for the report) and PNG (for the web)."""
+    fig.savefig(FIG / f"{name}.pdf")
+    fig.savefig(FIG / f"{name}.png")
 
 
 # ----------------------------------------------------------------------------
@@ -73,7 +79,7 @@ ax.set(title="Hare and lynx pelts, Hudson's Bay Company, 1900–1920",
        xlabel="Year", ylabel="Pelts (thousands)", xlim=(t0 - 0.5, t[-1] + 2))
 ax.xaxis.set_major_locator(plt.MultipleLocator(5))
 ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.15), ncol=2)
-fig.savefig(FIG / "01_time_series.png")
+save(fig, "01_time_series")
 plt.close(fig)
 
 fig, ax = plt.subplots(figsize=(5.5, 5))
@@ -86,7 +92,7 @@ for i in (0, 4, 13, len(t) - 1):
 fig.colorbar(sc, ax=ax, label="Year", ticks=[1900, 1905, 1910, 1915, 1920])
 ax.set(title="Phase plane: the populations orbit (counter-clockwise)",
        xlabel="Hare pelts (thousands)", ylabel="Lynx pelts (thousands)")
-fig.savefig(FIG / "02_phase_plane.png")
+save(fig, "02_phase_plane")
 plt.close(fig)
 
 
@@ -114,7 +120,7 @@ for name, x, col in (("Hare", H, HARE), ("Lynx", L, LYNX)):
 ax.set(title="Periodogram: both species cycle every ~10 years",
        xlabel="Period (years)", ylabel="Relative power", xlim=(2, 20))
 ax.legend()
-fig.savefig(FIG / "03_periodogram.png")
+save(fig, "03_periodogram")
 plt.close(fig)
 print()
 
@@ -185,7 +191,7 @@ ax.set(title="Lotka–Volterra model (lines) vs observed pelts (dots)",
        xlabel="Year", ylabel="Pelts (thousands)")
 ax.xaxis.set_major_locator(plt.MultipleLocator(5))
 ax.legend(ncol=4, loc="upper center", bbox_to_anchor=(0.5, -0.15))
-fig.savefig(FIG / "04_model_fit.png")
+save(fig, "04_model_fit")
 plt.close(fig)
 
 
@@ -246,7 +252,7 @@ ax.set(title="Phase portrait of the fitted model",
        xlabel="Hares (thousands)", ylabel="Lynx (thousands)",
        xlim=(0, 100), ylim=(0, 80))
 ax.legend(loc="upper right")
-fig.savefig(FIG / "05_phase_portrait.png")
+save(fig, "05_phase_portrait")
 plt.close(fig)
 
 print(f"\nFigures saved to {FIG.relative_to(ROOT)}/")
