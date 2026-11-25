@@ -1,0 +1,40 @@
+=== 1. Descriptive statistics (thousands of pelts) ===
+        Hare   Lynx
+count  21.00  21.00
+mean   34.08  20.17
+std    21.41  16.66
+min     7.60   4.00
+25%    19.50   8.60
+50%    25.40  12.30
+75%    47.20  29.70
+max    77.40  59.40
+Peak hare years: [1913 1903]  Peak lynx years: [1915 1904]
+Correlation hare vs lynx (same year): 0.072
+Lagged correlation corr(H[t], L[t+k]): k=0: 0.072, k=1: 0.728, k=2: 0.927, k=3: 0.576, k=4: 0.086
+-> Lynx lag hares by about 2 year(s).
+
+=== 2. Fourier periodogram ===
+Hare: dominant period = 10.45 years
+Lynx: dominant period = 9.85 years
+
+=== 3. Lotka-Volterra fit ===
+a (hare growth rate)        = 0.5402 per year
+b (predation rate)          = 0.02717 per (thousand lynx * year)
+c (lynx growth per hare)    = 0.02369 per (thousand hares * year)
+d (lynx death rate)         = 0.7964 per year
+H(1900) = 34.60,  L(1900) = 5.84
+R^2 hare = 0.941,  R^2 lynx = 0.934,  RMSE(log) = 0.219
+
+=== 4. Model analysis ===
+Equilibrium (dH/dt = dL/dt = 0): H* = d/c = 33.6,  L* = a/b = 19.9
+Data means for comparison:      H  = 34.1,  L  = 20.2
+Jacobian at equilibrium:
+[[ 0.     -0.913 ]
+ [ 0.4711  0.    ]]
+Eigenvalues: [0.+0.6559j 0.-0.6559j]  -> purely imaginary: a centre, so solutions are closed orbits (neutral cycles)
+Period, linearised 2*pi/sqrt(ad): 9.58 years
+Period, full nonlinear orbit:     10.29 years
+Period, data (FFT):               hare 10.45, lynx 9.85 years
+Conserved quantity V along the fitted orbit: min -2.797323, max -2.797323 (relative spread 3.7e-08)
+
+Figures saved to figures/
