@@ -20,6 +20,7 @@ Source: Odum (1953), *Fundamentals of Ecology*, distributed with the [Stan examp
 ### Repository structure
 ```
 ├── README.md                     project description (this file)
+├── index.html                    project website (GitHub Pages)
 ├── analysis.py                   all analyses + figure generation
 ├── requirements.txt              Python dependencies
 ├── results.txt                   printed output of analysis.py
@@ -34,7 +35,9 @@ Source: Odum (1953), *Fundamentals of Ecology*, distributed with the [Stan examp
 ```
 
 ### Website
-*Coming soon (GitHub Pages).*
+**https://thehollow18.github.io/Bruno-Lima-Tejada-MathProject-2026/**
+
+The source is `index.html` in the repository root. It uses the PNG figures from `figures/` and is published with GitHub Pages from the `main` branch.
 
 ### How to run
 ```bash

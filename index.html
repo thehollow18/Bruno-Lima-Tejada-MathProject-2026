@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lynx and Hare Cycles</title>
+<meta name="description" content="Bruno Lima — Advanced Math project 2026: fitting the Lotka–Volterra predator–prey model to Hudson's Bay Company lynx and hare data.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]})"></script>
+<style>
+  :root {
+    --bg: #fbfaf7; --surface: #ffffff; --text: #191919; --muted: #5f5f5f;
+    --border: #e4e1da; --accent: #257de0; --accent-2: #f47230; --code: #f1efea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141414; --surface: #1d1d1d; --text: #ececec; --muted: #a3a3a3;
+      --border: #333; --accent: #4c9bf0; --accent-2: #f08a52; --code: #262626;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #141414; --surface: #1d1d1d; --text: #ececec; --muted: #a3a3a3;
+    --border: #333; --accent: #4c9bf0; --accent-2: #f08a52; --code: #262626;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 17px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 0 16px 64px; }
+  header { padding: 56px 0 24px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+  .kicker { color: var(--muted); font-size: 14px; letter-spacing: .04em; text-transform: uppercase; margin: 0 0 8px; }
+  h1 { font-size: clamp(28px, 6vw, 40px); line-height: 1.15; margin: 0 0 16px; }
+  h2 { font-size: 24px; margin: 48px 0 12px; }
+  h3 { font-size: 18px; margin: 28px 0 8px; }
+  p, li { max-width: 68ch; }
+  a { color: var(--accent); }
+  nav.toc { font-size: 15px; color: var(--muted); margin-top: 16px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  nav.toc a { white-space: nowrap; }
+  .question {
+    background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent);
+    border-radius: 8px; padding: 16px 20px; margin: 20px 0; font-size: 19px; font-weight: 600;
+  }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 20px 0; }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+  .stat b { display: block; font-size: 26px; line-height: 1.2; }
+  .stat span { color: var(--muted); font-size: 14px; }
+  figure { margin: 24px 0; }
+  figure img {
+    width: 100%; height: auto; display: block; background: #fff;
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px;
+  }
+  figcaption { color: var(--muted); font-size: 15px; margin-top: 8px; }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 12px 0; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; }
+  td.num { font-variant-numeric: tabular-nums; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; }
+  pre { background: var(--code); padding: 12px 14px; border-radius: 8px; overflow-x: auto; font-size: 14px; }
+  .hare { color: var(--accent); font-weight: 600; }
+  .lynx { color: var(--accent-2); font-weight: 600; }
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+  footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <p class="kicker">Advanced Math project 2026 · Bruno Lima</p>
+  <h1>Why do lynx and hares boom and bust every ten years?</h1>
+  <p>For over a century, the Hudson's Bay Company in Canada recorded how many lynx and snowshoe hare pelts trappers sold each year. Both numbers rise and fall in a strikingly regular cycle. This project tests whether a pair of differential equations, the Lotka–Volterra predator–prey model, can explain that cycle.</p>
+  <nav class="toc">
+    <a href="#question">Question</a><a href="#data">Data</a><a href="#model">Model</a><a href="#analyses">Analyses</a><a href="#answer">Answer</a><a href="#limits">Limitations</a><a href="#reproduce">Reproduce</a>
+  </nav>
+</header>
+
+<section id="question">
+  <h2>The question</h2>
+  <div class="question">Can the Lotka–Volterra predator–prey equations explain the ~10-year boom-and-bust cycle of lynx and hare populations, and what do they tell us about its cause?</div>
+  <ol>
+    <li>How long is the cycle, and does the predator lag behind the prey?</li>
+    <li>Can the model be fitted to the data, and how well does it fit?</li>
+    <li>Does the fitted model <em>predict</em> the cycle length and average population levels we observe?</li>
+  </ol>
+</section>
+
+<section id="data">
+  <h2>The data</h2>
+  <p>The dataset has annual pelt counts (in thousands) of <span class="hare">snowshoe hares</span> and <span class="lynx">Canada lynx</span> for 1900–1920, which is 21 years and about two full cycles. Source: Odum (1953), <em>Fundamentals of Ecology</em>, distributed with the <a href="https://github.com/stan-dev/example-models/tree/master/knitr/lotka-volterra">Stan example models</a>.</p>
+  <p>Assumption: the number of pelts traded is proportional to the size of each population.</p>
+  <figure>
+    <img src="figures/01_time_series.png" alt="Line chart of hare and lynx pelts from 1900 to 1920. Hares peak in 1903 and 1913 at about 77 thousand; lynx peak in 1904 and 1915 at about 59 and 51 thousand.">
+    <figcaption>Figure 1. Both species rise and fall together, but the lynx peaks come 1–2 years after the hare peaks.</figcaption>
+  </figure>
+</section>
+
+<section id="model">
+  <h2>The model</h2>
+  <p>Let \(H(t)\) be the number of hares (prey) and \(L(t)\) the number of lynx (predators). The Lotka–Volterra model is:</p>
+  $$\frac{dH}{dt} = aH - bHL \qquad\qquad \frac{dL}{dt} = cHL - dL$$
+  <ul>
+    <li>\(aH\): without lynx, hares grow exponentially at rate \(a\).</li>
+    <li>\(-bHL\): hares are eaten at a rate proportional to how often hares and lynx meet.</li>
+    <li>\(cHL\): eating hares lets lynx reproduce.</li>
+    <li>\(-dL\): without hares, lynx die out at rate \(d\).</li>
+  </ul>
+  <p>The model has no exact formula for \(H(t)\) and \(L(t)\), so it is solved numerically (<code>scipy.integrate.solve_ivp</code>).</p>
+</section>
+
+<section id="analyses">
+  <h2>Analyses and results</h2>
+
+  <h3>1 · Lagged correlation: who leads?</h3>
+  <p>In the same year, hare and lynx counts are almost uncorrelated (\(r = 0.07\)). Comparing hares in year \(t\) with lynx in year \(t+k\) gives:</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Lag \(k\) (years)</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead>
+    <tbody><tr><th>corr(\(H_t, L_{t+k}\))</th><td class="num">0.07</td><td class="num">0.73</td><td class="num"><b>0.93</b></td><td class="num">0.58</td><td class="num">0.09</td></tr></tbody>
+  </table></div>
+  <p><b>The lynx follow the hares about 2 years later.</b> This fits the predator–prey explanation: more hares mean more food, and the lynx population grows after a delay.</p>
+  <figure>
+    <img src="figures/02_phase_plane.png" alt="Scatter of lynx versus hare pelts connected in time order, tracing two rough counter-clockwise loops.">
+    <figcaption>Figure 2. Plotting lynx against hares shows the populations circling counter-clockwise: hares rise, then lynx rise, then hares fall, then lynx fall.</figcaption>
+  </figure>
+
+  <h3>2 · Fourier analysis: how long is the cycle?</h3>
+  <p>A discrete Fourier transform splits each series into sine waves. Its power spectrum (periodogram) shows which periods dominate.</p>
+  <figure>
+    <img src="figures/03_periodogram.png" alt="Periodogram with a single dominant peak near 10 years for both species.">
+    <figcaption>Figure 3. Both spectra peak at about 10 years: <span class="hare">hare 10.5 yr</span>, <span class="lynx">lynx 9.9 yr</span>.</figcaption>
+  </figure>
+
+  <h3>3 · Fitting the differential equations</h3>
+  <p>The four rates \(a, b, c, d\) and the two starting populations were found by nonlinear least squares. The optimiser solves the equations, compares them to the data on a log scale, adjusts the parameters, and repeats. It was run from 40 different starting points to avoid getting stuck in a local minimum.</p>
+  <div class="stats">
+    <div class="stat"><b>0.540</b><span>a · hare growth / yr</span></div>
+    <div class="stat"><b>0.0272</b><span>b · predation rate</span></div>
+    <div class="stat"><b>0.0237</b><span>c · lynx growth per hare</span></div>
+    <div class="stat"><b>0.796</b><span>d · lynx death / yr</span></div>
+  </div>
+  <figure>
+    <img src="figures/04_model_fit.png" alt="Model curves for hare and lynx overlaid on the observed data points; the curves track both peaks closely.">
+    <figcaption>Figure 4. The model (lines) follows the data (dots) closely: R² = 0.94 for hares and 0.93 for lynx.</figcaption>
+  </figure>
+
+  <h3>4 · Stability analysis: what does the model predict?</h3>
+  <p><b>Equilibrium.</b> Setting both derivatives to zero gives the coexistence point \(H^* = d/c = 33.6\), \(L^* = a/b = 19.9\). The real 21-year averages are 34.1 and 20.2, within 2%.</p>
+  <p><b>Linearisation.</b> The Jacobian at the equilibrium is</p>
+  $$J = \begin{pmatrix} 0 & -bH^* \\ cL^* & 0 \end{pmatrix} = \begin{pmatrix} 0 & -0.913 \\ 0.471 & 0 \end{pmatrix}, \qquad \lambda = \pm i\sqrt{ad} = \pm 0.656\,i$$
+  <p>The eigenvalues are purely imaginary, so the equilibrium is a <b>centre</b>. The populations neither settle down nor explode; they keep circling. The period is about \(2\pi/\sqrt{ad} = 9.6\) years near the equilibrium, and <b>10.3 years</b> along the full fitted orbit. That matches the ≈10 years measured from the data in analysis 2.</p>
+  <p><b>Conserved quantity.</b> The function</p>
+  $$V(H, L) = cH - d\ln H + bL - a\ln L$$
+  <p>has \(dV/dt = 0\) along every solution. Each orbit is therefore a level curve of \(V\), which is why the orbits close. Numerically, \(V\) varied by only \(4\times10^{-8}\) (relative) along the fitted solution.</p>
+  <figure>
+    <img src="figures/05_phase_portrait.png" alt="Phase portrait with a direction field, closed level curves of V, the fitted orbit, the data points and the equilibrium marked at (34, 20).">
+    <figcaption>Figure 5. Phase portrait of the fitted model: arrows show the direction of change, grey curves are other possible orbits (level sets of \(V\)), and the blue loop is the fitted orbit around the equilibrium (✕).</figcaption>
+  </figure>
+</section>
+
+<section id="answer">
+  <h2>Answer</h2>
+  <p><b>Yes, largely.</b> Fitted to the data, the Lotka–Volterra model:</p>
+  <ul>
+    <li>reproduces both populations with R² ≈ 0.93–0.94;</li>
+    <li>predicts a cycle of <b>10.3 years</b> from the four fitted rates alone, compared with ≈10 years measured independently by the Fourier analysis;</li>
+    <li>places its equilibrium within 2% of the observed long-run averages;</li>
+    <li>explains the 2-year lag: predators can only increase after their prey has.</li>
+  </ul>
+  <p>The model's explanation of the cycle is that it comes from the interaction itself. Many hares feed many lynx, the lynx eat the hares down, then the lynx starve, and the hares recover. No external trigger such as weather is needed to produce a regular cycle.</p>
+</section>
+
+<section id="limits">
+  <h2>Limitations</h2>
+  <ul>
+    <li><b>Small sample:</b> 21 points (two cycles), so the parameter estimates are uncertain.</li>
+    <li><b>Neutral cycles:</b> in this model any disturbance moves the system to a different orbit permanently. Real populations tend to return to a stable <em>limit cycle</em>. Logistic prey growth or a Holling type II functional response would fix this.</li>
+    <li><b>Pelts ≠ animals:</b> trapping effort and fur prices also affect pelt counts.</li>
+    <li><b>Missing factors:</b> vegetation, weather and other predators are ignored.</li>
+  </ul>
+</section>
+
+<section id="reproduce">
+  <h2>Reproduce it</h2>
+  <p>All data, code and figures (PDF and PNG) are in the <a href="https://github.com/thehollow18/Bruno-Lima-Tejada-MathProject-2026">GitHub repository</a>.</p>
+<pre><code>pip install -r requirements.txt
+python analysis.py</code></pre>
+</section>
+
+<footer>Bruno Lima · Advanced Math project 2026 · Data: Hudson's Bay Company via Odum (1953)</footer>
+</main>
+</body>
+</html>
